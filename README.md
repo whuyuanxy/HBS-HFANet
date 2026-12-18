@@ -1,9 +1,5 @@
 <h1 align="center">Robust Multi-Exposure HDR Reconstruction via Hierarchical Bracket Synthesis and Feature Adaptation (AAAI 2027)</h1>
 
-<p align="center">
-  Official PyTorch implementation, pretrained weights, inference/evaluation scripts, and Hierarchical Bracket Synthesis (HBS) module.
-</p>
-
 ## Overview
 
 Multi-exposure HDR reconstruction faces severe ghosting, saturation, occlusion, noise, and motion blur across dynamic exposure brackets. We introduce a unified hierarchical framework at both the data and model levels:
