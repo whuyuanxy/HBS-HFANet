@@ -2,3 +2,4 @@ torch==2.1.2
 numpy==1.26.4
 opencv-python-headless==4.9.0.80
 h5py>=3.10.0
+pyyaml>=6.0

@@ -64,9 +64,13 @@ HBS-HFANet/
 │   └── HFANet.py                       # HFANet, HFAM, RLAG, LGA Block
 ├── hbs/
 │   ├── __init__.py
-│   ├── config.py                       # Hierarchical HBS configuration dataclasses
+│   ├── config.py                       # Hierarchical HBS configuration dataclasses & YAML loader
+│   ├── hbs_kalantari.yaml              # HBS configuration for Kalantari's dataset
 │   ├── image_formation.py              # Discrete radiometric, motion, illumination, and noise operators
-│   └── synthesis.py                    # HBSSynthesizer and ForegroundRadianceLibrary
+│   ├── synthesis.py                    # HBSSynthesizer and ForegroundRadianceLibrary
+│   ├── demo_hbs.py                     # Standalone HBS inspection and visual synthesis demo
+│   └── foreground_banks/
+│       └── README.md                   # HDF5 foreground bank schema and download directory
 ├── inference/
 │   ├── infer.py                        # Whole-image inference and PSNR/SSIM evaluation
 │   └── verify_environment.py           # Environment, weight loading, HDR I/O, and HBS self-check
@@ -170,6 +174,64 @@ Six pretrained checkpoints are provided under `weights/`:
 | Kalantari's | `weights/HFANet_Kalantari.pth` | `weights/HBS-HFANet_Kalantari.pth` |
 | Tel's | `weights/HFANet_Tel.pth` | `weights/HBS-HFANet_Tel.pth` |
 | Hu's | `weights/HFANet_Hu.pth` | `weights/HBS-HFANet_Hu.pth` |
+
+---
+
+## Hierarchical Bracket Synthesis (HBS)
+
+### Pre-Built Offline Foreground Banks
+
+Download the three pre-extracted HDF5 foreground banks (2,000 $160 \times 160$ linear-HDR crops per benchmark, strictly from training splits) from **[Google Drive](https://drive.google.com/drive/folders/1qnZ1CnQ3bUXOZ-JaTH9eyTajnL_uczBU?usp=sharing)** and place them under `hbs/foreground_banks/`. See [hbs/foreground_banks/README.md](hbs/foreground_banks/README.md) for the complete HDF5 schema, provenance metadata fields, and SHA-256 checksums.
+
+| Dataset | File | Size |
+| :--- | :--- | :---: |
+| Kalantari's | `Kalantari_FGSubPatches_160.h5` | 183.6 MB |
+| Tel's | `Tel_FGSubPatches_160.h5` | 185.9 MB |
+| Hu's | `Hu_FGSubPatches_160.h5` | 162.0 MB |
+
+### Demo Script
+
+Inspect a downloaded HDF5 foreground bank and generate visual previews using the Kalantari configuration:
+
+```bash
+python hbs/demo_hbs.py \
+  --fg-bank hbs/foreground_banks/Kalantari_FGSubPatches_160.h5 \
+  --config hbs/hbs_kalantari.yaml \
+  --scene /path/to/Kalantari/Training/001 \
+  --output results/hbs_demo
+```
+
+Omitting `--scene` runs the same pipeline on a synthetic background patch for quick verification.
+
+### Plug-and-Play Dataset Integration
+
+`HBSSynthesizer` operates online on cropped training patches and integrates directly into any multi-exposure HDR `Dataset`:
+
+```python
+from hbs import ForegroundRadianceLibrary, HBSConfig, HBSSynthesizer
+
+# Initialize once in Dataset.__init__
+cfg = HBSConfig.from_yaml("hbs/hbs_kalantari.yaml")
+fg_library = ForegroundRadianceLibrary(
+    "hbs/foreground_banks/Kalantari_FGSubPatches_160.h5",
+    patch_size=128,
+)
+hbs = HBSSynthesizer(patch_size=128, config=cfg)
+
+# Call inside Dataset.__getitem__:
+#   ldr_patch:    uint16, shape (9, 128, 128), 3 RGB frames in [0, 65535]
+#   target_patch: float32, shape (3, 128, 128), linear HDR in [0, 1]
+#   exposures:    float32, shape (3,), linear exposure scales (2**EV)
+sample = hbs.synthesize(
+    ldr_patch=ldr_patch,
+    target_patch=target_patch,
+    exposures=exposures,
+    foreground_library=fg_library,
+)
+syn_ldr = sample["ldr"]         # uint16 (9, 128, 128)
+syn_hdr = sample["target"]      # float32 (3, 128, 128)
+exposures = sample["exposures"] # float32 (3,)
+```
 
 ---
 

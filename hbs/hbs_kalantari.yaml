@@ -1,0 +1,39 @@
+# HBS configuration for Kalantari's dataset
+hbs:
+  sampling_mode: conditional
+
+  routes:
+    original: 0.30
+    bracket_rerendering: 0.60
+    hdr_to_bracket: 0.10
+
+  bracket:
+    enabled: true
+    gamma_probability: 0.0
+    gamma_range: [2.0, 2.4]
+    white_balance_probability: 0.60
+    white_balance_delta_range: [-0.10, 0.10]
+    sample_dynamic_regime: false
+
+  frame:
+    enabled: true
+    exposure_probability: 0.60
+    camera_motion_probability: 0.60
+    motion_blur_probability: 0.60
+    gain_scale_range: [0.95, 1.05]
+    blur_frames: [2]
+    couple_shutter_blur: false
+
+  spatial:
+    enabled: true
+    foreground_probability: 0.60
+    local_radiance_probability: 0.60
+    short_gain_range: [0.7, 0.9]
+    long_gain_range: [1.1, 1.5]
+    local_radiance_frames: [0, 2]
+    local_radiance_multi_frame: false
+    sensor_noise_probability: 0.60
+    noise_frames: [0]
+    shot_noise_range: [3.0e-5, 2.0e-4]
+    read_noise_range: [2.0e-4, 1.2e-3]
+    couple_gain_noise: false

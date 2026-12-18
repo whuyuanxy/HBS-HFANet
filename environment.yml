@@ -10,5 +10,6 @@ dependencies:
   - pytorch-cuda=11.8
   - numpy=1.26.4
   - h5py
+  - pyyaml
   - pip:
       - opencv-python-headless==4.9.0.80

@@ -1,7 +1,8 @@
 """Configuration dataclasses for Hierarchical Bracket Synthesis (HBS)."""
 
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Tuple
+from pathlib import Path
+from typing import Any, Mapping, Tuple, Union
 
 
 @dataclass(frozen=True)
@@ -255,3 +256,20 @@ class HBSConfig:
             spatial=SpatialLevelConfig.from_dict(data.get("spatial", {})),
             sampling_mode=str(data.get("sampling_mode", "conditional")),
         )
+
+    @classmethod
+    def from_yaml(cls, path: Union[str, Path]) -> "HBSConfig":
+        """Load an HBSConfig from a YAML file."""
+        try:
+            import yaml
+        except ImportError as exc:
+            raise ImportError(
+                "PyYAML is required to load YAML HBS configs (pip install pyyaml)."
+            ) from exc
+
+        yaml_path = Path(path)
+        with yaml_path.open("r", encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+        if not isinstance(data, Mapping):
+            raise TypeError(f"Expected a YAML mapping in {yaml_path}, got {type(data).__name__}.")
+        return cls.from_dict(data)
